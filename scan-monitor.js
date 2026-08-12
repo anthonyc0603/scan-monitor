@@ -97,23 +97,27 @@ async function waitUntilIndexed(config, documentId) {
 
 /* ── Folder processing ──────────────────────────────────────────────── */
 
-async function listReadyFiles(config, watchDir) {
+async function scanFolder(config, watchDir, attempted) {
   const entries = await fs.readdir(watchDir, { withFileTypes: true });
   const ready = [];
+  let tooNew = 0;
   for (const entry of entries) {
     if (!entry.isFile() || entry.name.startsWith('.')) continue;
     if (!config.fileExtensions.includes(path.extname(entry.name).toLowerCase())) continue;
 
-    // Skip files modified too recently — the scanner may still be writing.
     const filePath = path.join(watchDir, entry.name);
+    if (attempted.has(filePath)) continue;
+
+    // Files modified too recently may still be being written by the scanner;
+    // count them so the main loop knows to wait and re-scan.
     const stat = await fs.stat(filePath);
     if (Date.now() - stat.mtimeMs < config.minFileAgeSeconds * 1000) {
-      await log(`SKIP  ${entry.name} (too new, will retry on next run)`);
+      tooNew += 1;
       continue;
     }
     ready.push(filePath);
   }
-  return ready;
+  return { ready, tooNew };
 }
 
 async function processFile(config, failedDir, filePath) {
@@ -143,14 +147,30 @@ async function main() {
   await fs.mkdir(failedDir, { recursive: true });
   await fs.mkdir(path.dirname(LOG_PATH), { recursive: true });
 
-  const files = await listReadyFiles(config, watchDir);
-  if (files.length === 0) return;
+  // Keep scanning until the folder has no candidates left. launchd drops
+  // WatchPaths events that fire while this job is running, so a file that
+  // arrives mid-run gets no fresh trigger — exiting after one pass would
+  // strand it until the next folder change. Files already attempted this
+  // invocation (left in place for retry) are not re-tried within it, so a
+  // down API can't spin this loop.
+  const attempted = new Set();
+  while (true) {
+    const { ready, tooNew } = await scanFolder(config, watchDir, attempted);
 
-  await log(`run started — ${files.length} file(s) to process`);
-  for (const filePath of files) {
-    await processFile(config, failedDir, filePath);
+    if (ready.length === 0) {
+      if (tooNew === 0) break;
+      await log(`WAIT    ${tooNew} file(s) too new — re-checking in ${config.minFileAgeSeconds}s`);
+      await new Promise((r) => setTimeout(r, config.minFileAgeSeconds * 1000));
+      continue;
+    }
+
+    await log(`run started — ${ready.length} file(s) to process`);
+    for (const filePath of ready) {
+      attempted.add(filePath);
+      await processFile(config, failedDir, filePath);
+    }
+    await log('run finished');
   }
-  await log('run finished');
 }
 
 main().catch(async (err) => {

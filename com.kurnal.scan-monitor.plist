@@ -21,6 +21,11 @@
     <key>RunAtLoad</key>
     <true/>
 
+    <!-- Safety net: WatchPaths events are dropped if they fire while the job
+         is already running, so also run every 10 minutes to catch strays -->
+    <key>StartInterval</key>
+    <integer>600</integer>
+
     <!-- Don't relaunch more than once every 30s even if the folder is busy -->
     <key>ThrottleInterval</key>
     <integer>30</integer>
