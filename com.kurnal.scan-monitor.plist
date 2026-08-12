@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.kurnal.scan-monitor</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/anthonyculligan/.nvm/versions/node/v22.20.0/bin/node</string>
+        <string>/Users/anthonyculligan/www/scan-monitor/scan-monitor.js</string>
+    </array>
+
+    <!-- Re-run whenever the scan folder changes -->
+    <key>WatchPaths</key>
+    <array>
+        <string>/Users/anthonyculligan/Scans</string>
+    </array>
+
+    <!-- Also run once at login (catch-up pass) -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- Don't relaunch more than once every 30s even if the folder is busy -->
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/anthonyculligan/www/scan-monitor/logs/launchd-stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/anthonyculligan/www/scan-monitor/logs/launchd-stderr.log</string>
+</dict>
+</plist>

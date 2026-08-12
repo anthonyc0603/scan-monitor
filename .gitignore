@@ -1,0 +1,11 @@
+# Live config contains the API key — commit config_example.json instead
+config.json
+
+# Runtime logs
+logs/
+
+# macOS
+.DS_Store
+
+# Node (if dependencies are ever added)
+node_modules/

@@ -1,0 +1,13 @@
+{
+  "watchDir": "~/Scans",
+  "fileExtensions": [".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff"],
+  "minFileAgeSeconds": 30,
+
+  "apiBaseUrl": "https://dev.kurnal.ai",
+  "apiKey": "PUT-YOUR-API-KEY-HERE",
+  "uploadPath": "/api/upload",
+  "statusPath": "/api/uploads/{id}",
+
+  "pollIntervalSeconds": 10,
+  "pollTimeoutMinutes": 15
+}
