@@ -14,7 +14,7 @@
     <!-- Re-run whenever the scan folder changes -->
     <key>WatchPaths</key>
     <array>
-        <string>/Users/anthonyculligan/Scans</string>
+        <string>/Users/anthonyculligan/Documents/ScanSnap Home folder</string>
     </array>
 
     <!-- Also run once at login (catch-up pass) -->
